@@ -1,0 +1,13 @@
+id: EXP05
+# RQ2 – cost of keeping a forecaster up to date, WITHOUT gateway hardware (decision 30 Nov 2026, the paper):
+# hardware-independent counts (stored values, operations) + single-thread wall-clock and peak memory on the
+# development laptop, labelled as such. Code: code/src/exp05/edge_cost.py. Forecaster, data and protocol from EXP03.
+# Fixed before the first EXP05 run (30 Nov 2026).
+inherit: EXP03.yaml
+seeds: [0, 1, 2, 3, 4]          # used as repetitions of the timing measurements (all computations are deterministic)
+cost:
+  scenario: none                # natural data
+  horizon_h: 24
+  history_days: [14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84]   # history used by a batch refit (from series start)
+  methods: ["Drift-aware MoE (ours)", "Periodic retrain (ridge)", "Periodic retrain"]   # last = GBRT
+  labels_per_day: 192           # 8 devices x 24 hourly labels: a daily refit is amortised over this many labels

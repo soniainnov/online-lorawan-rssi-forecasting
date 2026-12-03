@@ -1,0 +1,15 @@
+id: RQ1CHK
+# RQ1 checks (1 Dec 2026): (a) forecast bias and out-of-range share of static GBRT / static ridge after injected
+# drift, to confirm or reject the two mechanism explanations in the RQ1 text; (b) Holm-corrected paired tests for
+# the RQ1 claims, from EXP03 per-device scores (same methods, data, scenarios and seeds as EXP02).
+# Code: code/src/diagnostics/rq1_checks.py. Data, drift and models inherited from EXP02.
+inherit: EXP02.yaml
+seeds: [0, 1, 2, 3, 4]
+checks:
+  horizons_h: [1, 24]
+  methods: ["Static GBRT", "Static ridge", "Persistence"]
+  tests:   # (method, baseline, horizon) compared on affected devices after the change point, every drift type
+    - ["Static GBRT", "Persistence", 1]
+    - ["Static ridge", "Persistence", 1]
+    - ["Periodic retrain", "Persistence", 1]
+    - ["Static ridge", "Persistence", 24]

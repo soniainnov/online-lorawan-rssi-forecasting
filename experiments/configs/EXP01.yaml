@@ -1,0 +1,22 @@
+id: EXP01
+# RQ1 – static models vs persistence / seasonal naive over the 85 days, per horizon (no injected drift).
+# See the papers 3, 6, 8, 9. Code: code/src/exp01/static_vs_naive.py
+seeds: [0, 1, 2, 3, 4]
+data:
+  dataset: goldoni2022
+  step: 1h            # aggregation step of the raw ~5-min uplinks (open issue #3)
+  snr_min_db: -7.5    # SF7 demodulation floor, SX1276 datasheet – NOT YET VERIFIED (open issue #1)
+target: rssi          # primary target since 30 Nov 2026 (SNR margin is nearly flat, the paper); `margin` = SNR - snr_min_db
+horizons_h: [1, 6, 24]
+protocol:
+  warmup_days: 14         # static models are trained on this period only
+  retrain_every_h: 24     # Periodic retrain / Sliding window refit interval
+  sliding_window_days: 14
+  gonogo_last_days: 14    # window for the "static degrades vs updated" check
+models:
+  ridge: {alpha: 1.0}
+  gbrt: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 31, min_samples_leaf: 20, early_stopping: false}
+output:
+  tables: results/tables
+  logs: results/logs
+  processed: data/processed

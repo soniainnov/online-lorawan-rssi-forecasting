@@ -1,0 +1,19 @@
+id: EXP07
+# Ablations + bounded-memory batch baseline + decision-level evaluation (reviewer comments, 2 Dec 2026).
+# Fixed BEFORE the first EXP07 run. Code: code/src/exp07/ablation.py. Data, scenarios, protocol and the full
+# forecaster (moe:) inherited from EXP03 (which inherits EXP02/EXP01).
+inherit: EXP03.yaml
+seeds: [0, 1, 2, 3, 4]
+ablation:
+  variants:   # name -> overrides of moe: (groups and/or gate); all use the same RLS settings and residual target
+    "Single RLS (all features)":
+      groups: {order: [all], all: ["tgt_*", "margin_lag0h", temp, hum, bar, rain, rain_sum6h, bar_d3h, hod_sin, hod_cos]}
+    "MoE without weather":
+      groups: {order: [rf, time, all], rf: ["tgt_*", "margin_lag0h"], time: [hod_sin, hod_cos],
+               all: ["tgt_*", "margin_lag0h", hod_sin, hod_cos]}
+    "MoE, uniform gate":
+      gate_eta: 0.0          # softmax of a constant -> equal weights 1/K
+  labels_per_day: 192       # 8 devices x 24 h, to amortise a daily refit (as EXP05)
+  ridge_window_days: 14      # "Sliding window (ridge)": ridge refitted every 24 h on the last 14 days (bounded memory)
+decision:
+  quantile: 0.10             # link dip: RSSI(t+h) < the device's 10th percentile of hourly RSSI over the warm-up

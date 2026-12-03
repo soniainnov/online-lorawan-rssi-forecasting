@@ -1,0 +1,21 @@
+id: EXP02
+# RQ1 – EXP01 methods under injected drift (abrupt, gradual, recurring, gateway change).
+# See the papers 4, 6, 8. Code: code/src/exp02/drift_eval.py, code/src/drift/inject.py
+# Data, target, horizons, protocol and models are inherited from EXP01 (keys below override).
+inherit: EXP01.yaml
+seeds: [0, 1, 2, 3, 4]   # each seed draws its own change point and affected nodes
+drift:
+  column: rssi                 # SNR/margin left unchanged (saturated on these links, §10 item 7)
+  min_after_warmup_days: 7     # change point >= warm-up end + 7 d
+  min_before_end_days: 21      # change point <= series end - 21 d (minus ramp for gradual)
+  pre_days: 7                  # days before the change kept in exp02_daily_rel.csv
+  # Magnitudes are DESIGN CHOICES, not measurements: justify/cite before the paper (\chk).
+  scenarios:
+    none:      {type: none}
+    abrupt:    {type: abrupt, delta_db: -6, n_nodes: 4}
+    gradual:   {type: gradual, delta_db: -6, ramp_days: 14, n_nodes: 4}
+    recurring: {type: recurring, delta_db: -6, period_days: 7, duration_days: 2, n_nodes: 4}
+    gateway:   {type: gateway, mean_db: -3, std_db: 3}
+    # Concept drift (added 30 Nov 2026): the RSSI-temperature slope changes by +0.5 dB/degC on 4 nodes from t0
+    # (natural slopes are -0.05..-0.60 dB/degC on 7 of 8 nodes, so this reverses the typical sign). Design choice.
+    weather:   {type: weather, slope_db_per_c: 0.5, n_nodes: 4}

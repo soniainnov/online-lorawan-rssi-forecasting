@@ -1,0 +1,34 @@
+id: EXP04
+# RQ2 – drift detectors as link monitors on the prequential error of the forecaster (EXP03 "ours").
+# Detection delay, detection rate and false alarms on the injected drift of EXP02/EXP03 (known change points).
+# Code: code/src/exp04/detector_eval.py. Forecaster, data, protocol and scenarios inherited from EXP03.
+# Fixed BEFORE the first EXP04 run (30 Nov 2026): grids below, calibration and windows. Each detector family
+# is reported as a trade-off curve over its grid; no single setting is selected on the test results.
+inherit: EXP03.yaml
+seeds: [0, 1, 2, 3, 4]
+monitor:
+  calibration_days: 7      # error scale per stream = mean |error| over the first 7 test days; detectors start after
+  detection_window_days: 14  # an alarm on an affected device within [t_change, t_change + 14 d] counts as a detection
+  inputs: [hourly, daily]  # hourly: every label; daily: mean normalised |error| per UTC day, fed at the end of the day
+  signals:
+    error:   # |prequential error| of the forecaster / its calibration-week mean (run 30 Nov 2026, first)
+      grid:
+        ADWIN:
+          param: delta
+          values: [1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 2.0e-3, 1.0e-2]   # river default 0.002
+          fixed: {hourly: {clock: 32}, daily: {clock: 1}}
+        PageHinkley:
+          param: threshold
+          values: {hourly: [10, 20, 50, 100, 200, 400], daily: [1, 2, 5, 10, 20, 50]}  # river default 50
+          fixed: {hourly: {mode: up, min_instances: 30}, daily: {mode: up, min_instances: 7}}
+    # Added 30 Nov 2026 AFTER the error-signal results; fixed before its first run.
+    level:   # hourly RSSI of the device, standardised by its calibration-week mean and std (horizon-independent)
+      grid:
+        ADWIN:
+          param: delta
+          values: [1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 2.0e-3, 1.0e-2]
+          fixed: {hourly: {clock: 32}, daily: {clock: 1}}
+        PageHinkley:
+          param: threshold
+          values: {hourly: [10, 20, 50, 100, 200, 400], daily: [1, 2, 5, 10, 20, 50]}
+          fixed: {hourly: {mode: both, min_instances: 30}, daily: {mode: both, min_instances: 7}}

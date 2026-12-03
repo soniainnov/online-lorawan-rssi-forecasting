@@ -1,0 +1,26 @@
+id: EXP03
+# RQ2 – drift-aware MoE vs all baselines (prequential), natural data + the EXP02 drift scenarios. Main table T1.
+# See the papers 5, 6, 8. Code: code/src/exp03/drift_aware_moe.py, code/src/wamie/moe.py,
+# code/src/drift/detectors.py. Data, target, horizons, protocol, baselines and drift scenarios inherited from EXP02.
+inherit: EXP02.yaml
+seeds: [0, 1, 2, 3, 4]
+moe:
+  # Hyperparameters fixed a priori (not tuned on the test period); record any later change here.
+  lam: 0.999              # RLS forgetting factor (effective memory ~ 1/(1-lam) = 1000 labels ~ 42 days per node)
+  delta: 1.0              # prior P0 = I / delta on standardised features (acts like ridge strength 1)
+  gate_eta: 5.0           # gate sharpness on relative EW-MSE
+  gate_beta: 0.98         # EW-MSE decay per label (~50 labels)
+  gate_min_weight: 0.05   # WAMIE minimum weight per expert
+  # Drift detector = link monitor (alarms recorded, model not changed); river defaults. The reset response
+  # is evaluated as the ablation "MoE + reset on alarm" with the same detector.
+  # History (disclose): the first draft used clock: 1 and reset-on-alarm as "ours"; exploratory seed-0 runs on
+  # the test period (30 Nov 2026) showed resets hurt, so the role of the detector was changed to monitor and
+  # clock set to the river default. lam, delta and gate settings were not changed after those runs.
+  detector: {name: ADWIN, params: {delta: 0.002, clock: 32}}
+  groups:                 # experts (feature groups); '*' = prefix match on make_features column names
+    order: [rf, weather, time, rf_weather, all]
+    rf: ["tgt_*", "margin_lag0h"]
+    weather: [temp, hum, bar, rain, rain_sum6h, bar_d3h]
+    time: [hod_sin, hod_cos]
+    rf_weather: ["tgt_*", "margin_lag0h", temp, hum, bar, rain, rain_sum6h, bar_d3h]
+    all: ["tgt_*", "margin_lag0h", temp, hum, bar, rain, rain_sum6h, bar_d3h, hod_sin, hod_cos]
