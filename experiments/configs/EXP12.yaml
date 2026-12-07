@@ -1,0 +1,14 @@
+id: EXP12
+# Option B (7 Dec 2026, expert review M4): decision level with margin-based link events instead of the warm-up 10th
+# percentile of EXP07. Fixed BEFORE the first EXP12 run. Code: code/src/exp12/margin_decision.py.
+# A link event at horizon h: RSSI(t+h) more than `drop_db` below the device's median hourly RSSI over the warm-up,
+# i.e. the link loses `drop_db` of its usual margin over the receiver sensitivity. If the links were operated with a
+# median margin of M dB (e.g. longer links than in this dataset), the event means "margin below M - drop_db"; the
+# evaluation is invariant to M because the forecasts are shifted with the data (stress-test reading, not an outage rate).
+# An alarm: forecast below the same threshold. Pooled precision / recall / F1; per-device F1 counts vs persistence.
+inherit: EXP11.yaml
+seeds: [0, 1, 2, 3, 4]
+decision_margin:
+  drop_db: [3, 5, 8]      # primary 5 dB; 3 and 8 dB as sensitivity
+  primary_db: 5
+  methods: [Persistence, Daily ridge (pooled), Online MoE, Recursive ridge (per device), Pooled recursive ridge]

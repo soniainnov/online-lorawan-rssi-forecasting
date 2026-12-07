@@ -1,0 +1,10 @@
+id: EXP11
+# Option A (7 Dec 2026, after the v06 results; disclosed as designed after seeing EXP10): a POOLED online forecaster.
+# EXP10 showed that pooling the devices gives daily ridge its 24-h edge. Here one recursive-least-squares model is
+# shared by all devices (causal features + one-hot device, as the pooled batch ridge), residual target, updated with
+# every label of any device in label-arrival order. Fixed BEFORE the first EXP11 run. Code: code/src/exp11/pooled_online.py.
+inherit: EXP07.yaml
+seeds: [0, 1, 2, 3, 4]
+pooled:
+  lams: [1.0, 0.999]     # 1.0 = recursive pooled ridge (no forgetting); 0.999 = the forgetting factor of the paper
+  delta: 1.0             # P0 = I / delta (ridge penalty 1, as models.ridge.alpha and the per-device experts)

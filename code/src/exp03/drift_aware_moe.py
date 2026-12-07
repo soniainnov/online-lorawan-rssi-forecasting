@@ -63,7 +63,8 @@ def _moe_runs(cfg, h, pool, train, test, target_end, feats, stream=None, methods
     X = pool[allc].astype(float)
     mu, sd = X.loc[train.index].mean(), X.loc[train.index].std().replace(0, 1).fillna(1)
     X = ((X - mu) / sd).fillna(0.0).to_numpy()
-    r = (pool[y_col] - pool["tgt_lag0h"]).to_numpy()
+    base_lvl = pool["tgt_lag0h"].to_numpy() if M.get("residual", True) else np.zeros(len(pool))  # EXP10 ablation
+    r = pool[y_col].to_numpy() - base_lvl
     pos = {k: i for i, k in enumerate(pool.index)}
     is_train = pool.index.isin(train.index)
     ends = target_end.to_numpy()
@@ -104,7 +105,7 @@ def _moe_runs(cfg, h, pool, train, test, target_end, feats, stream=None, methods
                             n_upd += 1
                         j += 1
                 pred[q] = moe.predict(X[i])
-            out[m].loc[tst.index] = pred + pool["tgt_lag0h"].to_numpy()[tpos]
+            out[m].loc[tst.index] = pred + base_lvl[tpos]
     n_params = NodeMoE(groups, M).n_params()
     return out, alarms, (t_upd / max(n_upd, 1), n_upd, n_params, len(allc))
 

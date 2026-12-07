@@ -1,0 +1,14 @@
+id: EXP10
+# Expert review v05, items S1 (pooled vs per-device batch models) and S2 (level vs residual target), 7 Dec 2026.
+# Fixed BEFORE the first EXP10 run. Code: code/src/exp10/pooling_target.py.
+# Data, scenarios, change points, protocol, test rows, ridge alpha and the forecaster inherited from EXP07.
+inherit: EXP07.yaml
+seeds: [0, 1, 2, 3, 4]
+pooling_target:
+  # Daily ridge on all past labels (refit every 24 h, as EXP03), 2 x 2 design:
+  #   pooled over devices (20 causal features + one-hot device) vs one model per device (20 causal features);
+  #   level target y(t+h) (as in EXP01-EXP07) vs residual target z = y(t+h) - r(t) (as the online forecaster).
+  # "pooled + level" must reproduce "Periodic retrain (ridge)" of EXP07 (checked in the log).
+  ridge_variants: [[pooled, level], [pooled, residual], [per_device, level], [per_device, residual]]
+  # S2 ablation: the online MoE predicting the level y(t+h) directly instead of the residual (moe.residual: false).
+  moe_level_target: true

@@ -24,6 +24,11 @@ EXPERIMENTS = {
     "EXP05": "exp05.edge_cost",
     "RQ1CHK": "diagnostics.rq1_checks",
     "EXP07": "exp07.ablation",
+    "EXP08": "exp08.lambda_sensitivity",
+    "EXP09": "exp09.arimax_causal",
+    "EXP10": "exp10.pooling_target",
+    "EXP11": "exp11.pooled_online",
+    "EXP12": "exp12.margin_decision",
 }
 
 
@@ -56,7 +61,7 @@ def main():
         sys.exit(f"{exp_id} has no implementation yet (known: {', '.join(EXPERIMENTS)})")
     seeds = args.seeds if args.seeds else cfg["seeds"]
     if not args.seeds and len(seeds) < 5:
-        sys.exit(f"{exp_id}: config lists {len(seeds)} seeds; reproducibility rule requires >= 5")
+        sys.exit(f"{exp_id}: config lists {len(seeds)} seeds; CLAUDE.md rule 7 requires >= 5")
     importlib.import_module(EXPERIMENTS[exp_id]).run(cfg, ROOT, seeds)
 
 

@@ -34,8 +34,8 @@ TABLES, FIGS = ROOT / "results" / "tables", ROOT / "results" / "figures"
 GBRT_LABELS = {  # display names, identical to Table I (code/src/tables/make_tables.py T1_METHODS)
     "Periodic retrain": "Daily GBRT, all history", "Sliding window": "Daily GBRT, 14-day window",
     "Periodic retrain (ridge)": "Daily ridge, all history", "Sliding window (ridge)": "Daily ridge, 14-day window",
-    "MoE + reset on alarm": "Ours, reset on alarm", "Static MoE": "Ours, frozen after warm-up",
-    "Drift-aware MoE (ours)": "Online MoE (ours)"}
+    "MoE + reset on alarm": "MoE, reset on alarm", "Static MoE": "MoE, frozen after warm-up",
+    "Drift-aware MoE (ours)": "Online MoE"}  # v06: study framing (expert review M3), as Table I
 
 
 def _load(name):
@@ -265,7 +265,7 @@ def f02_drift_recovery():
     s["std"] = s["std"].fillna(0)
     for h in sorted(s["horizon_h"].unique()):
         YMAX = 5.5 if h == 1 else None
-        fig, axes = plt.subplots(1, len(scen), figsize=(FULL, 2.15), sharey=True)
+        fig, axes = plt.subplots(1, len(scen), figsize=(FULL, 1.9), sharey=True)
         for ax, sc in zip(axes, scen):
             for k, m in enumerate(methods):
                 g = s[(s["scenario"] == sc) & (s["method"] == m) & (s["horizon_h"] == h)]
@@ -313,7 +313,7 @@ def f03_skill():
     horizons = sorted(df["horizon_h"].unique())
     cmap = plt.get_cmap("RdBu")
     norm = TwoSlopeNorm(vmin=-clip, vcenter=0, vmax=clip)
-    fig, axes = plt.subplots(1, len(horizons), figsize=(FULL, 1.55), sharey=True)
+    fig, axes = plt.subplots(1, len(horizons), figsize=(FULL, 1.45), sharey=True)
     for ax, h in zip(axes, horizons):
         M = np.array([[sk.loc[(sc, h), m] for sc in scen] for m in methods])
         im = ax.imshow(np.clip(M, -clip, clip), cmap=cmap, norm=norm, aspect="auto")
@@ -360,7 +360,7 @@ def f04_monitor_tradeoff():
     XMAX = 3.1  # 11 grid points lie beyond 3 alarms / 30 d, all with lift <= 0.025
     panels = [("error", 1, "Error monitor, $h$ = 1 h"), ("error", 6, "Error monitor, $h$ = 6 h"),
               ("error", 24, "Error monitor, $h$ = 24 h"), ("level", 0, "Level monitor")]
-    fig, axes = plt.subplots(1, len(panels), figsize=(FULL, 2.15), sharey=True)
+    fig, axes = plt.subplots(1, len(panels), figsize=(FULL, 1.9), sharey=True)
     for ax, (sig, h, title) in zip(axes, panels):
         for det, inp, c, ls, mk, filled in series:
             g = df[(df["signal"] == sig) & (df["horizon_h"] == h) & (df["detector"] == det) & (df["input"] == inp)]

@@ -1,0 +1,17 @@
+id: EXP08
+# Expert review v05, items M2 + M1 (7 Dec 2026): forgetting-factor sensitivity and a recursive ridge baseline.
+# Fixed BEFORE the first EXP08 run. Code: code/src/exp08/lambda_sensitivity.py.
+# Data, scenarios, change points, protocol, features, residual target, test rows and the forecaster (moe:)
+# inherited from EXP07 -> EXP03 -> EXP02 -> EXP01. Only the RLS forgetting factor lam and the expert groups vary.
+inherit: EXP07.yaml
+seeds: [0, 1, 2, 3, 4]
+lambda:
+  grid: [0.99, 0.995, 0.999, 1.0]     # 0.999 = the value used in the paper (EXP03); 1.0 = no forgetting
+  reference: 0.999                    # paired tests are against the online MoE at this value
+  models:                             # name -> overrides of moe: (besides lam)
+    "Online MoE": {}
+    "Single RLS (all features)":
+      groups: {order: [all], all: ["tgt_*", "margin_lag0h", temp, hum, bar, rain, rain_sum6h, bar_d3h, hod_sin, hod_cos]}
+  # "Recursive ridge (RLS, lambda = 1), all history" = Single RLS (all features) with lam = 1: per device, updated
+  # with every label, no forgetting; with P0 = I/delta (delta = 1) it equals ridge regression (penalty 1, as
+  # models.ridge.alpha) on ALL past labels of the device, in constant memory (M1).
